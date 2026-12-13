@@ -1,0 +1,28 @@
+# Escuela de redes · Vídeo 7: NetFlow con Akvorado
+# Cambios en config/outlet.yaml de Akvorado (instalación con el quickstart).
+#
+# No sustituyáis el archivo entero: editad los bloques "metadata" y "core" que
+# ya existen y añadid estas líneas, sin duplicar las claves.
+# Después: docker compose restart akvorado-outlet
+
+metadata:
+  providers:
+    - type: snmp
+      credentials:
+        ::/0:
+          communities: labredes      # la comunidad SNMP de R1
+
+core:
+  default-sampling-rate: 1           # MikroTik no envía tasa de muestreo: 1 = los mira todos
+
+# Las reglas de clasificación de serie no se tocan: leen por SNMP el comentario
+# "Transit: Internet" de la ether1 y la marcan como interfaz externa.
+#
+# Solo si Akvorado no lee ese comentario, clasificad por nombre de interfaz
+# (sustituye las reglas interface-classifiers de serie, dentro de "core"):
+#
+# core:
+#   default-sampling-rate: 1
+#   interface-classifiers:
+#     - Interface.Name == "ether1" && ClassifyConnectivity("transit") && ClassifyProvider("internet") && ClassifyExternal()
+#     - ClassifyInternal()
